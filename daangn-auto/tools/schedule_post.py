@@ -28,10 +28,22 @@ DEFAULT_TEMPLATE = "AI 정보공유 함께 해요"
 STATE = os.path.join(dg.SHOT_DIR, "ready.json")
 
 
+def _check_blocked(when):
+    """모임 안 하는 날(blocked_dates.json)이면 멈춘다 — 사장님 지시 12/2"""
+    import json
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blocked_dates.json")
+    if not os.path.exists(p):
+        return
+    b = json.load(open(p, encoding="utf-8")).get(when.strftime("%Y-%m-%d"))
+    if b and (not b.get("evening_only") or when.hour >= 17):
+        raise dg.StepError(f"모임 안 하는 날입니다: {when:%m/%d %H:%M} — {b.get('reason')}")
+
+
 def prepare(a):
     when = dt.datetime.strptime(f"{a.date} {a.time}", "%Y-%m-%d %H:%M")
     if when <= dt.datetime.now():
         raise dg.StepError(f"지난 시각입니다: {when}")
+    _check_blocked(when)
     for f in os.listdir(dg.SHOT_DIR):
         if f.endswith(".png"):
             os.remove(os.path.join(dg.SHOT_DIR, f))

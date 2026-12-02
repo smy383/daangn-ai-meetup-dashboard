@@ -1,0 +1,5 @@
+{
+  "_설명": "모임을 열지 않는 날. schedule_post.py prepare 가 이 날짜면 멈춘다. evening_only=true 면 17시 이후만 막음",
+  "2026-12-10": {"reason": "사장님 외출, 가게 휴무 · 모임 없음", "evening_only": false},
+  "2026-12-18": {"reason": "저녁 약속 · 저녁 모임 없음", "evening_only": true}
+}
